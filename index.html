@@ -31,6 +31,17 @@
         ::-webkit-scrollbar-track { background: #09090b; }
         ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 3px; }
         ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+        #whereToFindSlide {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: max-height 0.28s ease, opacity 0.22s ease, margin-top 0.22s ease;
+        }
+        #whereToFindSlide.open {
+            max-height: 220px;
+            opacity: 1;
+            margin-top: 8px;
+        }
     </style>
 </head>
 <body class="flex h-screen overflow-hidden antialiased selection:bg-accent selection:text-white">
@@ -50,6 +61,26 @@
                 <div>
                     <label class="text-[11px] font-medium text-zinc-400 uppercase tracking-wider block mb-1">X-RapidAPI-Key</label>
                     <input type="password" id="apiKeyInput" required placeholder="Paste x-rapidapi-key here..." class="w-full bg-bgMain border border-borderMain rounded-lg px-3.5 py-2.5 text-xs font-mono text-zinc-200 focus:outline-none focus:border-accent transition-colors">
+                </div>
+
+                <!-- Invalid Key Popup + Slide -->
+                <div id="invalidKeyBox" class="hidden bg-red-950/40 border border-red-500/40 rounded-lg p-3 space-y-1.5">
+                    <p class="text-xs font-medium text-red-300 leading-relaxed">
+                        Invalid Rapid API key, find yours at
+                        <a href="https://rapidapi.com/Fynak404/api/real-time-tiktok-analytics-viral-trends-api" target="_blank" rel="noopener noreferrer" class="underline text-red-200 hover:text-white break-all">
+                            https://rapidapi.com/Fynak404/api/real-time-tiktok-analytics-viral-trends-api
+                        </a>
+                    </p>
+                    <button type="button" onclick="toggleWhereToFind()" class="text-[11px] text-zinc-400 hover:text-zinc-200 underline cursor-pointer text-left">
+                        where do i find it?
+                    </button>
+                    <div id="whereToFindSlide" class="bg-bgMain/90 border border-borderMain rounded-md p-2.5 text-[11px] text-zinc-300 leading-relaxed">
+                        Go to
+                        <a href="https://rapidapi.com/Fynak404/api/real-time-tiktok-analytics-viral-trends-api" target="_blank" rel="noopener noreferrer" class="underline text-accent hover:text-indigo-300 break-all">
+                            https://rapidapi.com/Fynak404/api/real-time-tiktok-analytics-viral-trends-api
+                        </a>,
+                        ensure ur subscribed, open playground, then authorization or code snippet and there it is to copy an paste.
+                    </div>
                 </div>
 
                 <button type="submit" id="saveKeyBtn" class="w-full bg-accent hover:bg-accentHover text-white text-xs font-semibold py-3 rounded-lg transition-all shadow-[0_0_20px_rgba(99,102,241,0.3)] flex justify-center items-center gap-2">
@@ -79,7 +110,7 @@
                         <p class="text-[9px] text-zinc-500 uppercase font-semibold">Plan Name</p>
                         <p id="activeTierDisplay" class="text-xs font-bold text-accent">AWAITING FETCH</p>
                     </div>
-                    <span id="tierCapBadge" class="text-[10px] font-mono text-zinc-300 bg-borderMain px-2 py-0.5 rounded-md">Live</span>
+                    <span id="tierCapBadge" class="text-[10px] font-mono text-zinc-300 bg-borderMain px-2 py-0.5 rounded-md">Max 5 / req</span>
                 </div>
 
                 <div>
@@ -147,7 +178,7 @@
                     <label class="text-[11px] font-medium text-zinc-400 uppercase tracking-wider">Return Limit</label>
                     <span id="limitValue" class="text-xs font-mono text-accent bg-accent/10 px-2 py-0.5 rounded-md">5</span>
                 </div>
-                <input type="range" id="limit" min="1" max="100" value="5" class="w-full h-1 bg-borderMain rounded-lg appearance-none cursor-pointer accent-accent" oninput="document.getElementById('limitValue').innerText = this.value">
+                <input type="range" id="limit" min="1" max="50" value="5" class="w-full h-1 bg-borderMain rounded-lg appearance-none cursor-pointer accent-accent" oninput="document.getElementById('limitValue').innerText = this.value">
             </div>
         </div>
 
@@ -213,13 +244,13 @@
 
         const API_HOST = 'real-time-tiktok-analytics-viral-trends-api.p.rapidapi.com';
         const API_URL = 'https://real-time-tiktok-analytics-viral-trends-api.p.rapidapi.com/api/v1/tiktok/trends';
-        const RAPID_GRAPHQL_URL = 'https://graphql.provider.api.rapidapi.com/graphql';
 
         let userApiKey = localStorage.getItem('ghl_api_key') || '';
         let currentPeriod = '7';
         let currentView = 'clean';
         let rawData = null;
         let targetNextTier = 'PRO';
+        let maxItemsForPlan = 5;
 
         window.onload = async () => {
             handleTypeChange();
@@ -235,15 +266,37 @@
             document.getElementById('authModal').classList.remove('hidden');
         }
 
+        function showInvalidKeyNotice() {
+            const box = document.getElementById('invalidKeyBox');
+            const slide = document.getElementById('whereToFindSlide');
+            if (box) box.classList.remove('hidden');
+            if (slide) slide.classList.remove('open');
+            openAuthModal();
+        }
+
+        function hideInvalidKeyNotice() {
+            const box = document.getElementById('invalidKeyBox');
+            const slide = document.getElementById('whereToFindSlide');
+            if (box) box.classList.add('hidden');
+            if (slide) slide.classList.remove('open');
+        }
+
+        function toggleWhereToFind() {
+            const slide = document.getElementById('whereToFindSlide');
+            if (slide) slide.classList.toggle('open');
+        }
+
         async function saveApiKey(e) {
             e.preventDefault();
             const inputKey = document.getElementById('apiKeyInput').value.trim();
             if (!inputKey) return;
 
+            hideInvalidKeyNotice();
+
             const btn = document.getElementById('saveKeyBtn');
             const originalText = btn.innerHTML;
             btn.disabled = true;
-            btn.innerHTML = `<span>Validating Key Instantly...</span>`;
+            btn.innerHTML = `<span>Checking Key & Headers...</span>`;
 
             const isValid = await validateAndLoadKey(inputKey, false);
 
@@ -253,34 +306,43 @@
             if (isValid) {
                 userApiKey = inputKey;
                 localStorage.setItem('ghl_api_key', userApiKey);
+                hideInvalidKeyNotice();
                 document.getElementById('authModal').classList.add('hidden');
                 updateStatus('Key Verified', 'green');
             } else {
-                alert("Invalid X-RapidAPI-Key! Access denied by RapidAPI. Please enter a working key.");
+                showInvalidKeyNotice();
                 updateStatus('Invalid Key', 'red');
             }
         }
 
         async function validateAndLoadKey(key, isStartup) {
+            const probeUrl = `${API_URL}?trend_type=hashtags&period=7&limit=1&country=US`;
             try {
-                const res = await fetch(RAPID_GRAPHQL_URL, {
-                    method: 'POST',
+                let res = await fetch(probeUrl, {
+                    method: 'HEAD',
                     headers: {
-                        'content-type': 'application/json',
-                        'x-rapidapi-host': 'graphql.provider.api.rapidapi.com',
+                        'x-rapidapi-host': API_HOST,
                         'x-rapidapi-key': key
-                    },
-                    body: JSON.stringify({ query: "{ __typename }" })
+                    }
                 });
+
+                if (res.status === 405 || res.status === 501) {
+                    res = await fetch(probeUrl, {
+                        method: 'GET',
+                        headers: {
+                            'x-rapidapi-host': API_HOST,
+                            'x-rapidapi-key': key
+                        }
+                    });
+                }
+
+                updateQuotaHeaders(res.headers);
 
                 if (res.status === 401 || res.status === 403) {
                     if (!isStartup) localStorage.removeItem('ghl_api_key');
                     return false;
                 }
 
-                document.getElementById('activeTierDisplay').innerText = 'AWAITING FETCH';
-                document.getElementById('quotaText').innerText = '-- / --';
-                document.getElementById('quotaBar').style.width = '0%';
                 return true;
             } catch (err) {
                 if (isStartup) document.getElementById('activeTierDisplay').innerText = 'AWAITING FETCH';
@@ -366,16 +428,43 @@
             const remaining = headers.get('x-ratelimit-requests-remaining');
 
             if (limit) {
-                const numLimit = parseInt(limit, 25);
+                const numLimit = parseInt(limit, 10);
                 let planName = 'BASIC';
 
-                if (numLimit <= 25) { planName = 'BASIC'; targetNextTier = 'PRO'; }
-                else if (numLimit <= 150) { planName = 'PRO'; targetNextTier = 'ULTRA'; }
-                else if (numLimit <= 500) { planName = 'ULTRA'; targetNextTier = 'MEGA'; }
-                else if (numLimit <= 1500) { planName = 'MEGA'; targetNextTier = 'PRIVATE_PLAN'; }
-                else { planName = 'PRIVATE PLAN'; targetNextTier = 'PRIVATE_PLAN'; }
+                if (numLimit <= 25) {
+                    planName = 'BASIC';
+                    targetNextTier = 'PRO';
+                    maxItemsForPlan = 5;
+                } else if (numLimit <= 150) {
+                    planName = 'PRO';
+                    targetNextTier = 'ULTRA';
+                    maxItemsForPlan = 15;
+                } else if (numLimit <= 500) {
+                    planName = 'ULTRA';
+                    targetNextTier = 'MEGA';
+                    maxItemsForPlan = 30;
+                } else if (numLimit <= 1500) {
+                    planName = 'MEGA';
+                    targetNextTier = 'PRIVATE_PLAN';
+                    maxItemsForPlan = 50;
+                } else {
+                    planName = 'PRIVATE PLAN';
+                    targetNextTier = 'PRIVATE_PLAN';
+                    maxItemsForPlan = 50;
+                }
 
                 document.getElementById('activeTierDisplay').innerText = planName;
+                document.getElementById('tierCapBadge').innerText = `Max ${maxItemsForPlan} / req`;
+
+                const limitSlider = document.getElementById('limit');
+                const limitValueBadge = document.getElementById('limitValue');
+                if (limitSlider) {
+                    limitSlider.max = String(maxItemsForPlan);
+                    if (parseInt(limitSlider.value, 10) > maxItemsForPlan) {
+                        limitSlider.value = String(maxItemsForPlan);
+                        if (limitValueBadge) limitValueBadge.innerText = String(maxItemsForPlan);
+                    }
+                }
             }
 
             if (remaining !== null && limit !== null) {
@@ -396,7 +485,7 @@
             }
 
             const industryVal = document.getElementById('industrySelect') ? document.getElementById('industrySelect').value.trim() : '';
-            const requestedLimit = parseInt(document.getElementById('limit').value, 10);
+            const requestedLimit = Math.min(parseInt(document.getElementById('limit').value, 10), maxItemsForPlan);
 
             const payload = {
                 trend_type: document.getElementById('trendType').value,
@@ -448,7 +537,11 @@
                 updateQuotaHeaders(res.headers);
 
                 if (res.status === 401 || res.status === 403) {
-                    throw new Error('Invalid or expired RapidAPI Key / Unsubscribed');
+                    document.getElementById('stateLoading').classList.add('hidden');
+                    document.getElementById('executeBtn').disabled = false;
+                    updateStatus('Invalid Key', 'red');
+                    showInvalidKeyNotice();
+                    return;
                 }
 
                 if (res.status === 429) {
