@@ -366,13 +366,13 @@
             const remaining = headers.get('x-ratelimit-requests-remaining');
 
             if (limit) {
-                const numLimit = parseInt(limit, 10);
+                const numLimit = parseInt(limit, 25);
                 let planName = 'BASIC';
 
-                if (numLimit <= 10) { planName = 'BASIC'; targetNextTier = 'PRO'; }
-                else if (numLimit <= 750) { planName = 'PRO'; targetNextTier = 'ULTRA'; }
-                else if (numLimit <= 1500) { planName = 'ULTRA'; targetNextTier = 'MEGA'; }
-                else if (numLimit <= 5000) { planName = 'MEGA'; targetNextTier = 'PRIVATE_PLAN'; }
+                if (numLimit <= 25) { planName = 'BASIC'; targetNextTier = 'PRO'; }
+                else if (numLimit <= 150) { planName = 'PRO'; targetNextTier = 'ULTRA'; }
+                else if (numLimit <= 500) { planName = 'ULTRA'; targetNextTier = 'MEGA'; }
+                else if (numLimit <= 1500) { planName = 'MEGA'; targetNextTier = 'PRIVATE_PLAN'; }
                 else { planName = 'PRIVATE PLAN'; targetNextTier = 'PRIVATE_PLAN'; }
 
                 document.getElementById('activeTierDisplay').innerText = planName;
