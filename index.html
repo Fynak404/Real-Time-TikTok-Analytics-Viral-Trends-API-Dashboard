@@ -121,6 +121,7 @@
                     <div class="w-full h-1.5 bg-borderMain rounded-full overflow-hidden">
                         <div id="quotaBar" class="h-full bg-accent transition-all duration-300" style="width: 0%"></div>
                     </div>
+                    <p id="subscriberLabel" class="text-[10px] font-mono text-zinc-500 mt-1.5 truncate"></p>
                 </div>
             </div>
 
@@ -245,21 +246,21 @@
         const API_HOST = 'real-time-tiktok-analytics-viral-trends-api.p.rapidapi.com';
         const API_BASE = 'https://real-time-tiktok-analytics-viral-trends-api.p.rapidapi.com';
         const API_URL = `${API_BASE}/api/v1/tiktok/trends`;
-        const VALIDATE_URL = `${API_BASE}/api/v1/tiktok/validate`;
 
-        let userApiKey = localStorage.getItem('ghl_api_key') || '';
+        let userApiKey = localStorage.getItem('rapidapi_tiktok_key') || '';
         let currentPeriod = '7';
         let currentView = 'clean';
         let rawData = null;
         let targetNextTier = 'PRO';
         let maxItemsForPlan = 5;
 
-        window.onload = async () => {
+        window.onload = () => {
             handleTypeChange();
-            applyPlanCaps('BASIC', 25, null, null);
+            applyPlanCaps('BASIC', 25, null, null, '');
             if (userApiKey) {
                 document.getElementById('apiKeyInput').value = userApiKey;
-                await inspectDashboardSession(userApiKey, true);
+                document.getElementById('authModal').classList.add('hidden');
+                updateStatus('Key Ready', 'green');
             } else {
                 openAuthModal();
             }
@@ -289,7 +290,19 @@
             if (slide) slide.classList.toggle('open');
         }
 
-        function applyPlanCaps(rawTier, monthlyLimit, usedCount, remainingCount) {
+        function saveApiKey(e) {
+            e.preventDefault();
+            const inputKey = document.getElementById('apiKeyInput').value.trim();
+            if (!inputKey) return;
+
+            hideInvalidKeyNotice();
+            userApiKey = inputKey;
+            localStorage.setItem('rapidapi_tiktok_key', userApiKey);
+            document.getElementById('authModal').classList.add('hidden');
+            updateStatus('Key Saved', 'green');
+        }
+
+        function applyPlanCaps(rawTier, monthlyLimit, usedCount, remainingCount, userIdText) {
             const t = String(rawTier || 'BASIC').toUpperCase();
             let planName = 'BASIC';
 
@@ -313,6 +326,11 @@
 
             document.getElementById('activeTierDisplay').innerText = planName;
             document.getElementById('tierCapBadge').innerText = `Max ${maxItemsForPlan} / req`;
+
+            const subEl = document.getElementById('subscriberLabel');
+            if (subEl && userIdText) {
+                subEl.innerText = userIdText;
+            }
 
             const limitSlider = document.getElementById('limit');
             const limitValueBadge = document.getElementById('limitValue');
@@ -348,62 +366,14 @@
 
             const qInfo = (dataObj && dataObj.quota_info) || {};
             const tier = (dataObj && dataObj.tier) || 'BASIC';
-            const lim = qInfo.max_requests_per_month || (dataObj && dataObj.max_requests) || (hLimit ? parseInt(hLimit, 10) : null);
-            const used = qInfo.requests_used !== undefined ? qInfo.requests_used : ((dataObj && dataObj.requests_used !== undefined) ? dataObj.requests_used : (hUsed ? parseInt(hUsed, 10) : null));
-            const rem = qInfo.requests_remaining !== undefined ? qInfo.requests_remaining : ((dataObj && dataObj.requests_remaining !== undefined) ? dataObj.requests_remaining : (hRemaining ? parseInt(hRemaining, 10) : null));
+            const uid = (dataObj && dataObj.user_id) || '';
 
-            applyPlanCaps(tier, lim, used, rem);
-        }
+            // Prefer RapidAPI gateway rate-limit headers when present, otherwise use payload quota_info
+            const lim = hLimit ? parseInt(hLimit, 10) : (qInfo.max_requests_per_month || (dataObj && dataObj.max_requests) || null);
+            const rem = hRemaining !== null ? parseInt(hRemaining, 10) : (qInfo.requests_remaining !== undefined ? qInfo.requests_remaining : ((dataObj && dataObj.requests_remaining !== undefined) ? dataObj.requests_remaining : null));
+            const used = hUsed !== null ? parseInt(hUsed, 10) : (qInfo.requests_used !== undefined ? qInfo.requests_used : ((dataObj && dataObj.requests_used !== undefined) ? dataObj.requests_used : null));
 
-        async function inspectDashboardSession(key, isStartup) {
-            try {
-                const res = await fetch(VALIDATE_URL, {
-                    headers: {
-                        'x-rapidapi-host': API_HOST,
-                        'x-rapidapi-key': key
-                    }
-                });
-
-                if (res.status === 401 || res.status === 403) {
-                    if (!isStartup) localStorage.removeItem('ghl_api_key');
-                    return false;
-                }
-
-                const data = await res.json().catch(() => ({}));
-                syncFromHeadersAndPayload(res.headers, data);
-                return true;
-            } catch (err) {
-                return true;
-            }
-        }
-
-        async function saveApiKey(e) {
-            e.preventDefault();
-            const inputKey = document.getElementById('apiKeyInput').value.trim();
-            if (!inputKey) return;
-
-            hideInvalidKeyNotice();
-
-            const btn = document.getElementById('saveKeyBtn');
-            const originalText = btn.innerHTML;
-            btn.disabled = true;
-            btn.innerHTML = `<span>Checking Plan & Quota...</span>`;
-
-            const isValid = await inspectDashboardSession(inputKey, false);
-
-            btn.disabled = false;
-            btn.innerHTML = originalText;
-
-            if (isValid) {
-                userApiKey = inputKey;
-                localStorage.setItem('ghl_api_key', userApiKey);
-                hideInvalidKeyNotice();
-                document.getElementById('authModal').classList.add('hidden');
-                updateStatus('Key Verified', 'green');
-            } else {
-                showInvalidKeyNotice();
-                updateStatus('Invalid Key', 'red');
-            }
+            applyPlanCaps(tier, lim, used, rem, uid);
         }
 
         function updateStatus(text, color) {
@@ -527,6 +497,7 @@
             }, 60);
 
             try {
+                // Single request to /api/v1/tiktok/trends
                 const res = await fetch(url, {
                     headers: {
                         'x-rapidapi-host': API_HOST,
@@ -675,8 +646,11 @@
                     const hashtag = item.Hashtag || item.hashtag || item.Name || 'Unknown';
                     const rank = item.Rank || item.rank || '#';
                     const posts = item.Posts !== undefined ? Number(item.Posts).toLocaleString() : 'N/A';
-                    const views = item.Views !== undefined ? Number(item.Views).toLocaleString() : 'N/A';
-                    const country = item.Country || document.getElementById('countrySelect').value;
+                    const rawViews = item["Video Views"] !== undefined ? item["Video Views"] : item.Views;
+                    const views = rawViews !== undefined ? Number(rawViews).toLocaleString() : 'N/A';
+                    const country = item["Country Code"] || item.Country || document.getElementById('countrySelect').value;
+                    const periodLabel = item.Period || `${document.getElementById('period').value} days`;
+                    const tagUrl = item["TikTok URL"] || '#';
 
                     card.innerHTML = `
                         <div class="absolute top-0 left-0 w-1 h-full bg-accent"></div>
@@ -686,7 +660,10 @@
                                     <span class="text-xs font-mono font-bold text-accent bg-accent/10 px-2 py-0.5 rounded-md">#${rank}</span>
                                     <h3 class="text-sm font-semibold text-white">#${String(hashtag).replace(/^#/, '')}</h3>
                                 </div>
-                                <span class="text-[10px] font-mono text-zinc-400 bg-borderMain px-2 py-0.5 rounded-md">${country}</span>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[10px] font-mono text-zinc-400 bg-borderMain px-2 py-0.5 rounded-md">${country}</span>
+                                    ${tagUrl !== '#' ? `<a href="${tagUrl}" target="_blank" rel="noopener noreferrer" class="text-[10px] font-medium text-accent hover:text-indigo-300 transition-colors">View ↗</a>` : ''}
+                                </div>
                             </div>
                             <div class="grid grid-cols-3 gap-2 bg-bgMain p-2.5 rounded-md border border-borderMain/50 text-xs mt-3">
                                 <div>
@@ -694,12 +671,12 @@
                                     <p class="font-mono text-zinc-200 mt-0.5 font-semibold">${posts}</p>
                                 </div>
                                 <div>
-                                    <p class="text-[9px] text-zinc-500 uppercase tracking-wider">Views</p>
+                                    <p class="text-[9px] text-zinc-500 uppercase tracking-wider">Video Views</p>
                                     <p class="font-mono text-zinc-200 mt-0.5 font-semibold">${views}</p>
                                 </div>
                                 <div>
                                     <p class="text-[9px] text-zinc-500 uppercase tracking-wider">Period</p>
-                                    <p class="font-mono text-zinc-200 mt-0.5 font-semibold">${document.getElementById('period').value}d</p>
+                                    <p class="font-mono text-zinc-200 mt-0.5 font-semibold">${periodLabel}</p>
                                 </div>
                             </div>
                         </div>
