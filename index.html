@@ -243,7 +243,9 @@
         const VIDEO_COUNTRIES = ["US", "JP", "VN", "TH", "ID"];
 
         const API_HOST = 'real-time-tiktok-analytics-viral-trends-api.p.rapidapi.com';
-        const API_URL = 'https://real-time-tiktok-analytics-viral-trends-api.p.rapidapi.com/api/v1/tiktok/trends';
+        const API_BASE = 'https://real-time-tiktok-analytics-viral-trends-api.p.rapidapi.com';
+        const API_URL = `${API_BASE}/api/v1/tiktok/trends`;
+        const VALIDATE_URL = `${API_BASE}/api/v1/tiktok/validate`;
 
         let userApiKey = localStorage.getItem('ghl_api_key') || '';
         let currentPeriod = '7';
@@ -254,9 +256,10 @@
 
         window.onload = async () => {
             handleTypeChange();
+            applyPlanCaps('BASIC', 25, null, null);
             if (userApiKey) {
                 document.getElementById('apiKeyInput').value = userApiKey;
-                await validateAndLoadKey(userApiKey, true);
+                await inspectDashboardSession(userApiKey, true);
             } else {
                 openAuthModal();
             }
@@ -286,6 +289,94 @@
             if (slide) slide.classList.toggle('open');
         }
 
+        function applyPlanCaps(rawTier, monthlyLimit, usedCount, remainingCount) {
+            const t = String(rawTier || 'BASIC').toUpperCase();
+            let planName = 'BASIC';
+
+            if (t.includes('MEGA') || (monthlyLimit && monthlyLimit > 500)) {
+                planName = 'MEGA';
+                targetNextTier = 'PRIVATE_PLAN';
+                maxItemsForPlan = 50;
+            } else if (t.includes('ULTRA') || (monthlyLimit && monthlyLimit > 150)) {
+                planName = 'ULTRA';
+                targetNextTier = 'MEGA';
+                maxItemsForPlan = 30;
+            } else if (t.includes('PRO') || (monthlyLimit && monthlyLimit > 25)) {
+                planName = 'PRO';
+                targetNextTier = 'ULTRA';
+                maxItemsForPlan = 15;
+            } else {
+                planName = 'BASIC';
+                targetNextTier = 'PRO';
+                maxItemsForPlan = 5;
+            }
+
+            document.getElementById('activeTierDisplay').innerText = planName;
+            document.getElementById('tierCapBadge').innerText = `Max ${maxItemsForPlan} / req`;
+
+            const limitSlider = document.getElementById('limit');
+            const limitValueBadge = document.getElementById('limitValue');
+            if (limitSlider) {
+                limitSlider.max = String(maxItemsForPlan);
+                if (parseInt(limitSlider.value, 10) > maxItemsForPlan) {
+                    limitSlider.value = String(maxItemsForPlan);
+                    if (limitValueBadge) limitValueBadge.innerText = String(maxItemsForPlan);
+                }
+            }
+
+            if (monthlyLimit !== null && monthlyLimit !== undefined) {
+                const lim = parseInt(monthlyLimit, 10);
+                const rem = remainingCount !== null && remainingCount !== undefined
+                    ? parseInt(remainingCount, 10)
+                    : (usedCount !== null && usedCount !== undefined ? Math.max(0, lim - parseInt(usedCount, 10)) : null);
+                const used = usedCount !== null && usedCount !== undefined
+                    ? parseInt(usedCount, 10)
+                    : (rem !== null ? Math.max(0, lim - rem) : null);
+
+                if (used !== null && lim > 0) {
+                    const percentage = Math.min(100, Math.max(0, (used / lim) * 100));
+                    document.getElementById('quotaText').innerText = `${used} / ${lim}`;
+                    document.getElementById('quotaBar').style.width = percentage + '%';
+                }
+            }
+        }
+
+        function syncFromHeadersAndPayload(headers, dataObj) {
+            const hLimit = headers ? headers.get('x-ratelimit-requests-limit') : null;
+            const hRemaining = headers ? headers.get('x-ratelimit-requests-remaining') : null;
+            const hUsed = headers ? headers.get('x-ratelimit-requests-used') : null;
+
+            const qInfo = (dataObj && dataObj.quota_info) || {};
+            const tier = (dataObj && dataObj.tier) || 'BASIC';
+            const lim = qInfo.max_requests_per_month || (dataObj && dataObj.max_requests) || (hLimit ? parseInt(hLimit, 10) : null);
+            const used = qInfo.requests_used !== undefined ? qInfo.requests_used : ((dataObj && dataObj.requests_used !== undefined) ? dataObj.requests_used : (hUsed ? parseInt(hUsed, 10) : null));
+            const rem = qInfo.requests_remaining !== undefined ? qInfo.requests_remaining : ((dataObj && dataObj.requests_remaining !== undefined) ? dataObj.requests_remaining : (hRemaining ? parseInt(hRemaining, 10) : null));
+
+            applyPlanCaps(tier, lim, used, rem);
+        }
+
+        async function inspectDashboardSession(key, isStartup) {
+            try {
+                const res = await fetch(VALIDATE_URL, {
+                    headers: {
+                        'x-rapidapi-host': API_HOST,
+                        'x-rapidapi-key': key
+                    }
+                });
+
+                if (res.status === 401 || res.status === 403) {
+                    if (!isStartup) localStorage.removeItem('ghl_api_key');
+                    return false;
+                }
+
+                const data = await res.json().catch(() => ({}));
+                syncFromHeadersAndPayload(res.headers, data);
+                return true;
+            } catch (err) {
+                return true;
+            }
+        }
+
         async function saveApiKey(e) {
             e.preventDefault();
             const inputKey = document.getElementById('apiKeyInput').value.trim();
@@ -296,9 +387,9 @@
             const btn = document.getElementById('saveKeyBtn');
             const originalText = btn.innerHTML;
             btn.disabled = true;
-            btn.innerHTML = `<span>Checking Key & Headers...</span>`;
+            btn.innerHTML = `<span>Checking Plan & Quota...</span>`;
 
-            const isValid = await validateAndLoadKey(inputKey, false);
+            const isValid = await inspectDashboardSession(inputKey, false);
 
             btn.disabled = false;
             btn.innerHTML = originalText;
@@ -312,41 +403,6 @@
             } else {
                 showInvalidKeyNotice();
                 updateStatus('Invalid Key', 'red');
-            }
-        }
-
-        async function validateAndLoadKey(key, isStartup) {
-            const probeUrl = `${API_URL}?trend_type=hashtags&period=7&limit=1&country=US`;
-            try {
-                let res = await fetch(probeUrl, {
-                    method: 'HEAD',
-                    headers: {
-                        'x-rapidapi-host': API_HOST,
-                        'x-rapidapi-key': key
-                    }
-                });
-
-                if (res.status === 405 || res.status === 501) {
-                    res = await fetch(probeUrl, {
-                        method: 'GET',
-                        headers: {
-                            'x-rapidapi-host': API_HOST,
-                            'x-rapidapi-key': key
-                        }
-                    });
-                }
-
-                updateQuotaHeaders(res.headers);
-
-                if (res.status === 401 || res.status === 403) {
-                    if (!isStartup) localStorage.removeItem('ghl_api_key');
-                    return false;
-                }
-
-                return true;
-            } catch (err) {
-                if (isStartup) document.getElementById('activeTierDisplay').innerText = 'AWAITING FETCH';
-                return true;
             }
         }
 
@@ -423,61 +479,6 @@
             document.getElementById('toggleText').innerText = currentView === 'clean' ? 'Switch to Pure Code' : 'Switch to Clean View';
         }
 
-        function updateQuotaHeaders(headers) {
-            const limit = headers.get('x-ratelimit-requests-limit');
-            const remaining = headers.get('x-ratelimit-requests-remaining');
-
-            if (limit) {
-                const numLimit = parseInt(limit, 10);
-                let planName = 'BASIC';
-
-                if (numLimit <= 25) {
-                    planName = 'BASIC';
-                    targetNextTier = 'PRO';
-                    maxItemsForPlan = 5;
-                } else if (numLimit <= 150) {
-                    planName = 'PRO';
-                    targetNextTier = 'ULTRA';
-                    maxItemsForPlan = 15;
-                } else if (numLimit <= 500) {
-                    planName = 'ULTRA';
-                    targetNextTier = 'MEGA';
-                    maxItemsForPlan = 30;
-                } else if (numLimit <= 1500) {
-                    planName = 'MEGA';
-                    targetNextTier = 'PRIVATE_PLAN';
-                    maxItemsForPlan = 50;
-                } else {
-                    planName = 'PRIVATE PLAN';
-                    targetNextTier = 'PRIVATE_PLAN';
-                    maxItemsForPlan = 50;
-                }
-
-                document.getElementById('activeTierDisplay').innerText = planName;
-                document.getElementById('tierCapBadge').innerText = `Max ${maxItemsForPlan} / req`;
-
-                const limitSlider = document.getElementById('limit');
-                const limitValueBadge = document.getElementById('limitValue');
-                if (limitSlider) {
-                    limitSlider.max = String(maxItemsForPlan);
-                    if (parseInt(limitSlider.value, 10) > maxItemsForPlan) {
-                        limitSlider.value = String(maxItemsForPlan);
-                        if (limitValueBadge) limitValueBadge.innerText = String(maxItemsForPlan);
-                    }
-                }
-            }
-
-            if (remaining !== null && limit !== null) {
-                const rem = parseInt(remaining, 10);
-                const lim = parseInt(limit, 10);
-                const used = Math.max(0, lim - rem);
-                const percentage = lim > 0 ? Math.min(100, Math.max(0, (used / lim) * 100)) : 0;
-
-                document.getElementById('quotaText').innerText = `${used} / ${lim}`;
-                document.getElementById('quotaBar').style.width = percentage + '%';
-            }
-        }
-
         async function executeEngine() {
             if (!userApiKey) {
                 openAuthModal();
@@ -534,7 +535,6 @@
                 });
 
                 clearInterval(progressTimer);
-                updateQuotaHeaders(res.headers);
 
                 if (res.status === 401 || res.status === 403) {
                     document.getElementById('stateLoading').classList.add('hidden');
@@ -544,9 +544,11 @@
                     return;
                 }
 
+                const errOrDataJson = await res.json().catch(() => ({}));
+                syncFromHeadersAndPayload(res.headers, errOrDataJson);
+
                 if (res.status === 429) {
-                    const errJson = await res.json().catch(() => ({}));
-                    const serverDetail = errJson.message || errJson.detail || '';
+                    const serverDetail = errOrDataJson.message || errOrDataJson.detail || '';
                     const upgradeHint = targetNextTier === 'PRIVATE_PLAN'
                         ? 'apply for a private plan with custom limits to continue'
                         : `upgrade to ${targetNextTier} to continue`;
@@ -554,12 +556,11 @@
                 }
 
                 if (!res.ok) {
-                    const errJson = await res.json().catch(() => ({}));
-                    const msg = errJson.message || errJson.detail || `RapidAPI Error ${res.status}`;
+                    const msg = errOrDataJson.message || errOrDataJson.detail || `RapidAPI Error ${res.status}`;
                     throw new Error(msg);
                 }
 
-                rawData = await res.json();
+                rawData = errOrDataJson;
 
                 document.getElementById('loadBar').style.width = '100%';
                 document.getElementById('loadPercent').innerText = '100%';
