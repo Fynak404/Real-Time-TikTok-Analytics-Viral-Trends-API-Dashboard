@@ -35,7 +35,6 @@
             overflow: hidden;
         }
 
-        /* ---- Ambient glow (luxurious depth) ---- */
         body::before {
             content: '';
             position: fixed;
@@ -53,7 +52,6 @@
             50% { transform: translate(1.5%, -1.5%) scale(1.03); }
         }
 
-        /* ---- Glass system ---- */
         .glass {
             background: rgba(18, 18, 22, 0.55);
             backdrop-filter: blur(24px) saturate(180%);
@@ -79,7 +77,6 @@
             box-shadow: 0 8px 24px rgba(99, 102, 241, 0.12);
         }
 
-        /* ---- Primary button glow ---- */
         .btn-primary {
             background: linear-gradient(135deg, #6366f1, #4f46e5);
             box-shadow: 0 0 20px rgba(99, 102, 241, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.12);
@@ -94,7 +91,6 @@
             cursor: not-allowed;
         }
 
-        /* ---- Tabs ---- */
         .tab-btn {
             position: relative;
             padding: 6px 14px;
@@ -117,20 +113,17 @@
             box-shadow: 0 0 16px rgba(99, 102, 241, 0.15);
         }
 
-        /* ---- Scrollbar ---- */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.08); border-radius: 3px; }
         ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.18); }
 
-        /* ---- Where-to-find slide ---- */
         #whereToFindSlide {
             max-height: 0; opacity: 0; overflow: hidden;
             transition: max-height 0.28s ease, opacity 0.22s ease, margin-top 0.22s ease;
         }
         #whereToFindSlide.open { max-height: 220px; opacity: 1; margin-top: 8px; }
 
-        /* ---- Quota bar states ---- */
         .quota-amber {
             background: linear-gradient(90deg, #f59e0b, #f97316) !important;
             box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
@@ -142,32 +135,23 @@
         .quota-text-amber { color: #fbbf24 !important; }
         .quota-text-red { color: #f87171 !important; }
 
-        /* ---- Demo blur ---- */
         .demo-blur .data-card {
             filter: blur(7px);
             pointer-events: none;
             user-select: none;
         }
 
-        /* ---- Loading shimmer ---- */
         @keyframes shimmer {
             0% { background-position: -200% 0; }
             100% { background-position: 200% 0; }
         }
-        .shimmer {
-            background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.15), transparent);
-            background-size: 200% 100%;
-            animation: shimmer 1.6s infinite;
-        }
 
-        /* ---- Fade in ---- */
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(6px); }
             to { opacity: 1; transform: translateY(0); }
         }
         .fade-in { animation: fadeIn 0.28s ease both; }
 
-        /* ---- Range slider ---- */
         input[type="range"] {
             -webkit-appearance: none;
             appearance: none;
@@ -196,10 +180,8 @@
             background: #6366f1; box-shadow: 0 0 12px rgba(99, 102, 241, 0.6); cursor: pointer;
         }
 
-        /* ---- Traffic lights ---- */
         .traffic-dot { width: 11px; height: 11px; border-radius: 999px; }
 
-        /* ---- History item hover ---- */
         .history-item {
             transition: all 0.18s ease;
             cursor: pointer;
@@ -210,7 +192,6 @@
             transform: translateX(2px);
         }
 
-        /* ---- Badges ---- */
         .badge-hot {
             background: linear-gradient(135deg, #f97316, #ef4444);
             box-shadow: 0 0 10px rgba(239, 68, 68, 0.4);
@@ -374,7 +355,7 @@
                     <label class="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider">Return Limit</label>
                     <span id="limitValue" class="text-xs font-mono text-accent bg-accent/10 px-2 py-0.5 rounded-md border border-accent/20">5</span>
                 </div>
-                <input type="range" id="limit" min="1" max="50" value="5" class="w-full cursor-pointer"
+                <input type="range" id="limit" min="1" max="5" value="5" class="w-full cursor-pointer"
                        oninput="document.getElementById('limitValue').innerText = this.value">
             </div>
         </div>
@@ -390,17 +371,14 @@
     <!-- ===================== MAIN ===================== -->
     <main class="flex-1 flex flex-col z-10 min-w-0">
 
-        <!-- Header -->
         <header class="h-14 border-b border-white/5 flex items-center justify-between px-5 glass">
             <div class="flex items-center gap-4">
-                <!-- macOS traffic lights -->
                 <div class="flex items-center gap-1.5">
                     <div class="traffic-dot bg-red-500/90"></div>
                     <div class="traffic-dot bg-yellow-500/90"></div>
                     <div class="traffic-dot bg-green-500/90"></div>
                 </div>
 
-                <!-- Tabs -->
                 <div class="flex items-center gap-1 ml-2">
                     <button id="tabBtnExplorer" data-tab="explorer" onclick="switchTab('explorer')" class="tab-btn tab-active">Explorer</button>
                     <button id="tabBtnHistory" data-tab="history" onclick="switchTab('history')" class="tab-btn">History</button>
@@ -419,13 +397,11 @@
             </div>
         </header>
 
-        <!-- Content -->
         <div class="flex-1 p-6 overflow-y-auto relative">
 
             <!-- ===================== EXPLORER TAB ===================== -->
             <div id="tabExplorer" class="h-full flex flex-col">
 
-                <!-- Demo banner -->
                 <div id="demoBanner" class="hidden mb-4 bg-gradient-to-r from-accent/20 via-pink-500/15 to-accent/20 border border-accent/30 rounded-xl p-3 flex items-center justify-between fade-in">
                     <div class="flex items-center gap-2.5">
                         <svg class="w-4 h-4 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
@@ -437,7 +413,6 @@
                     </a>
                 </div>
 
-                <!-- View controls (switch view + download) -->
                 <div id="viewControls" class="hidden flex items-center justify-end gap-2 mb-4">
                     <button id="toggleViewBtn" onclick="toggleView()" class="text-xs px-3 py-1.5 border border-white/10 rounded-lg hover:bg-white/[0.06] text-zinc-300 transition-colors flex items-center gap-2">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
@@ -463,7 +438,6 @@
                     </div>
                 </div>
 
-                <!-- Empty state -->
                 <div id="stateEmpty" class="flex-1 flex flex-col items-center justify-center text-center">
                     <div class="w-16 h-16 rounded-2xl glass-card flex items-center justify-center mb-4">
                         <svg class="w-8 h-8 text-accent/70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
@@ -472,7 +446,6 @@
                     <p class="text-xs text-zinc-500 mt-1 max-w-xs">Configure your parameters on the left, then press "Execute Fetch".</p>
                 </div>
 
-                <!-- Loading state -->
                 <div id="stateLoading" class="hidden flex-1 flex flex-col items-center justify-center">
                     <div class="w-80">
                         <div class="flex justify-between text-[10px] font-mono text-zinc-400 mb-1.5">
@@ -486,10 +459,8 @@
                     </div>
                 </div>
 
-                <!-- Clean data state -->
                 <div id="stateClean" class="hidden space-y-3 max-w-5xl mx-auto w-full pb-8"></div>
 
-                <!-- Raw code state -->
                 <div id="stateCode" class="hidden flex-1 max-w-5xl mx-auto w-full">
                     <div class="glass-card rounded-xl h-full overflow-hidden flex flex-col">
                         <div class="bg-black/40 border-b border-white/5 px-4 py-2 flex justify-between items-center text-[11px] font-mono">
@@ -532,6 +503,7 @@
 
         const STORAGE_KEY = 'rapidapi_tiktok_key';
         const HISTORY_KEY = 'jnx_tiktok_history';
+        const FIRST_FETCH_KEY = 'jnx_first_fetch_done';
         const MAX_HISTORY = 40;
 
         /* ============================================================
@@ -547,6 +519,16 @@
         let isDemoMode = false;
         let history = [];
         let progressTimer = null;
+
+        /* ============================================================
+           FIRST-FETCH TRACKING
+           ============================================================ */
+        function hasFetchedFirstTime() {
+            return localStorage.getItem(FIRST_FETCH_KEY) === 'true';
+        }
+        function markFirstFetchDone() {
+            try { localStorage.setItem(FIRST_FETCH_KEY, 'true'); } catch (e) {}
+        }
 
         /* ============================================================
            DEMO DATA
@@ -579,8 +561,11 @@
            ============================================================ */
         window.onload = () => {
             handleTypeChange();
-            applyPlanCaps('BASIC', 25, null, null, '');
             loadHistory();
+
+            if (!hasFetchedFirstTime()) {
+                showPlanPlaceholder();
+            }
 
             if (userApiKey) {
                 document.getElementById('apiKeyInput').value = userApiKey;
@@ -589,7 +574,6 @@
                 openAuthModal();
             }
 
-            // Close download menu on outside click
             document.addEventListener('click', (e) => {
                 if (!e.target.closest('#downloadMenuWrap')) {
                     const m = document.getElementById('downloadMenu');
@@ -633,7 +617,6 @@
             hideInvalidKeyNotice();
             userApiKey = inputKey;
 
-            // Verify the key via validate endpoint before saving
             try {
                 const res = await fetch(API_VALIDATE, {
                     headers: {
@@ -658,7 +641,6 @@
                     return;
                 }
 
-                // Save verified key
                 localStorage.setItem(STORAGE_KEY, userApiKey);
                 isDemoMode = false;
                 document.getElementById('authModal').classList.add('hidden');
@@ -669,9 +651,9 @@
                 syncFromHeadersAndPayload(res.headers, data);
                 updateStatus('Key Verified', 'green');
             } catch (err) {
-                // Network error — still save key but warn
                 localStorage.setItem(STORAGE_KEY, userApiKey);
                 document.getElementById('authModal').classList.add('hidden');
+                document.getElementById('disconnectBtn').classList.remove('hidden');
                 updateStatus('Key Saved (Offline)', 'yellow');
             }
         }
@@ -723,6 +705,12 @@
             document.getElementById('viewControls').classList.add('hidden');
             document.getElementById('executeBtnText').innerText = 'Execute Fetch';
             rawData = null;
+
+            // Re-show placeholder if they never fetched
+            if (!hasFetchedFirstTime()) {
+                showPlanPlaceholder();
+            }
+
             updateStatus('Disconnected', 'red');
             openAuthModal();
         }
@@ -738,7 +726,6 @@
             document.getElementById('disconnectBtn').classList.remove('hidden');
             document.getElementById('executeBtnText').innerText = 'Subscribe to Unlock';
 
-            // Show demo data with blur
             rawData = JSON.parse(JSON.stringify(DEMO_DATA));
             renderCleanData(rawData);
             document.getElementById('codeContent').textContent = JSON.stringify(rawData, null, 2);
@@ -750,8 +737,8 @@
             document.getElementById('viewControls').classList.remove('hidden');
             document.getElementById('stateClean').classList.add('demo-blur');
 
-            // Demo quota display
             document.getElementById('activeTierDisplay').innerText = 'PREVIEW';
+            document.getElementById('activeTierDisplay').className = 'text-xs font-bold text-accent';
             document.getElementById('tierCapBadge').innerText = 'Max 5 / req';
             document.getElementById('quotaText').innerText = 'DEMO MODE';
             document.getElementById('quotaText').classList.remove('quota-text-amber', 'quota-text-red');
@@ -761,42 +748,93 @@
             bar.classList.remove('quota-amber', 'quota-red');
             document.getElementById('subscriberLabel').innerText = 'Preview session';
             document.getElementById('upgradeLink').classList.remove('hidden');
+            document.getElementById('upgradeLink').classList.add('text-amber-400');
+            document.getElementById('upgradeLink').classList.remove('text-red-400');
 
             switchTab('explorer');
             updateStatus('Demo Mode', 'yellow');
         }
 
         /* ============================================================
-           QUOTA / PLAN
+           PLAN DETECTION (exact monthly-limit matching)
            ============================================================ */
-        function applyPlanCaps(rawTier, monthlyLimit, usedCount, remainingCount, userIdText) {
-            const t = String(rawTier || 'BASIC').toUpperCase();
-            let planName = 'BASIC';
+        function detectPlanAndItems(monthlyLimit, maxItemsFromResp) {
+            const lim = parseInt(monthlyLimit, 10);
+            const respMax = parseInt(maxItemsFromResp, 10);
+            const hasRespMax = !isNaN(respMax) && respMax > 0;
 
-            if (t.includes('MEGA') || (monthlyLimit && monthlyLimit > 500)) {
-                planName = 'MEGA';
-                targetNextTier = 'PRIVATE_PLAN';
-                maxItemsForPlan = 50;
-            } else if (t.includes('ULTRA') || (monthlyLimit && monthlyLimit > 150)) {
-                planName = 'ULTRA';
-                targetNextTier = 'MEGA';
-                maxItemsForPlan = 30;
-            } else if (t.includes('PRO') || (monthlyLimit && monthlyLimit > 25)) {
-                planName = 'PRO';
-                targetNextTier = 'ULTRA';
-                maxItemsForPlan = 15;
-            } else {
-                planName = 'BASIC';
-                targetNextTier = 'PRO';
-                maxItemsForPlan = 5;
+            if (!lim || isNaN(lim)) {
+                return { plan: 'BASIC', maxItems: hasRespMax ? respMax : 5 };
+            }
+            if (lim <= 25)   return { plan: 'BASIC',        maxItems: hasRespMax ? respMax : 5 };
+            if (lim <= 150)  return { plan: 'PRO',          maxItems: hasRespMax ? respMax : 15 };
+            if (lim <= 500)  return { plan: 'ULTRA',        maxItems: hasRespMax ? respMax : 30 };
+            if (lim <= 1500) return { plan: 'MEGA',         maxItems: hasRespMax ? respMax : 50 };
+            return { plan: 'PRIVATE_PLAN', maxItems: hasRespMax ? respMax : 100 };
+        }
+
+        function showPlanPlaceholder() {
+            const tierEl = document.getElementById('activeTierDisplay');
+            tierEl.innerText = 'LOAD REQUIRED';
+            tierEl.className = 'text-xs font-bold text-amber-400';
+
+            document.getElementById('tierCapBadge').innerText = 'Fetch first';
+            document.getElementById('quotaText').innerText = '-- / --';
+            document.getElementById('quotaText').classList.remove('quota-text-amber', 'quota-text-red');
+
+            const bar = document.getElementById('quotaBar');
+            bar.style.width = '0%';
+            bar.style.background = '';
+            bar.classList.remove('quota-amber', 'quota-red');
+
+            const subEl = document.getElementById('subscriberLabel');
+            subEl.innerText = 'Fetch your first request to load your plan quota';
+            subEl.title = 'Fetch your first request to load your plan quota';
+
+            document.getElementById('upgradeLink').classList.add('hidden');
+
+            // Keep slider safe (BASIC default)
+            maxItemsForPlan = 5;
+            const slider = document.getElementById('limit');
+            if (slider) {
+                slider.max = '5';
+                if (parseInt(slider.value, 10) > 5) {
+                    slider.value = '5';
+                    const badge = document.getElementById('limitValue');
+                    if (badge) badge.innerText = '5';
+                }
+            }
+        }
+
+        function applyPlanCaps(rawTier, monthlyLimit, usedCount, remainingCount, userIdText, maxItemsFromResp) {
+            // Until the user has completed a successful fetch, show placeholder
+            if (!hasFetchedFirstTime()) {
+                showPlanPlaceholder();
+                return;
             }
 
-            document.getElementById('activeTierDisplay').innerText = planName;
+            const detected = detectPlanAndItems(monthlyLimit, maxItemsFromResp);
+            const planName = detected.plan;
+            maxItemsForPlan = detected.maxItems;
+
+            // Next-tier hint
+            switch (planName) {
+                case 'BASIC': targetNextTier = 'PRO'; break;
+                case 'PRO': targetNextTier = 'ULTRA'; break;
+                case 'ULTRA': targetNextTier = 'MEGA'; break;
+                case 'MEGA': targetNextTier = 'PRIVATE_PLAN'; break;
+                default: targetNextTier = 'PRIVATE_PLAN';
+            }
+
+            const tierEl = document.getElementById('activeTierDisplay');
+            tierEl.innerText = planName === 'PRIVATE_PLAN' ? 'PRIVATE PLAN' : planName;
+            tierEl.className = 'text-xs font-bold text-accent';
             document.getElementById('tierCapBadge').innerText = `Max ${maxItemsForPlan} / req`;
 
             const subEl = document.getElementById('subscriberLabel');
             if (subEl && userIdText) {
                 subEl.innerText = userIdText;
+                subEl.title = userIdText;
             }
 
             const limitSlider = document.getElementById('limit');
@@ -826,26 +864,22 @@
 
                     qText.innerText = `${used} / ${lim}`;
                     qBar.style.width = percentage + '%';
-
-                    // Reset classes
+                    qBar.style.background = '';
                     qText.classList.remove('quota-text-amber', 'quota-text-red');
                     qBar.classList.remove('quota-amber', 'quota-red');
-                    qBar.style.background = '';
                     upLink.classList.add('hidden');
+                    upLink.classList.remove('text-amber-400', 'text-red-400');
 
-                    // Escalate at 80% and 95%
                     if (percentage >= 95) {
                         qText.classList.add('quota-text-red');
                         qBar.classList.add('quota-red');
                         upLink.classList.remove('hidden');
-                        upLink.classList.remove('text-amber-400');
                         upLink.classList.add('text-red-400');
                     } else if (percentage >= 80) {
                         qText.classList.add('quota-text-amber');
                         qBar.classList.add('quota-amber');
                         upLink.classList.remove('hidden');
                         upLink.classList.add('text-amber-400');
-                        upLink.classList.remove('text-red-400');
                     }
                 }
             }
@@ -863,8 +897,9 @@
             const lim = hLimit ? parseInt(hLimit, 10) : (qInfo.max_requests_per_month || (dataObj && dataObj.max_requests) || null);
             const rem = hRemaining !== null ? parseInt(hRemaining, 10) : (qInfo.requests_remaining !== undefined ? qInfo.requests_remaining : ((dataObj && dataObj.requests_remaining !== undefined) ? dataObj.requests_remaining : null));
             const used = hUsed !== null ? parseInt(hUsed, 10) : (qInfo.requests_used !== undefined ? qInfo.requests_used : ((dataObj && dataObj.requests_used !== undefined) ? dataObj.requests_used : null));
+            const maxItems = qInfo.max_items_allowed !== undefined ? qInfo.max_items_allowed : (dataObj && dataObj.max_items_allowed);
 
-            applyPlanCaps(tier, lim, used, rem, uid);
+            applyPlanCaps(tier, lim, used, rem, uid, maxItems);
         }
 
         /* ============================================================
@@ -1100,7 +1135,6 @@
             try {
                 localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
             } catch (e) {
-                // localStorage full — drop oldest half
                 history = history.slice(Math.floor(history.length / 2));
                 try { localStorage.setItem(HISTORY_KEY, JSON.stringify(history)); } catch (e2) {}
             }
@@ -1172,11 +1206,13 @@
         }
 
         function openHistoryItem(item) {
+            // Loading a history entry implies a prior successful fetch
+            markFirstFetchDone();
+
             isDemoMode = false;
             document.getElementById('demoBanner').classList.add('hidden');
             document.getElementById('stateClean').classList.remove('demo-blur');
 
-            // Reconstruct response object
             rawData = {
                 status: 'success',
                 message: 'Loaded from history',
@@ -1189,7 +1225,18 @@
                 data: item.data || []
             };
 
-            // Render
+            // Re-apply plan info from stored quota
+            if (item.quotaInfo && item.quotaInfo.max_requests_per_month) {
+                applyPlanCaps(
+                    item.tier || 'BASIC',
+                    item.quotaInfo.max_requests_per_month,
+                    item.quotaInfo.requests_used,
+                    item.quotaInfo.requests_remaining,
+                    item.userId || '',
+                    item.quotaInfo.max_items_allowed
+                );
+            }
+
             document.getElementById('stateEmpty').classList.add('hidden');
             document.getElementById('stateLoading').classList.add('hidden');
             document.getElementById('stateCode').classList.add('hidden');
@@ -1280,20 +1327,30 @@
                 }
 
                 const errOrDataJson = await res.json().catch(() => ({}));
-                syncFromHeadersAndPayload(res.headers, errOrDataJson);
 
                 if (res.status === 429) {
+                    syncFromHeadersAndPayload(res.headers, errOrDataJson);
                     const serverDetail = errOrDataJson.message || errOrDataJson.detail || '';
-                    const upgradeHint = targetNextTier === 'PRIVATE_PLAN'
-                        ? 'apply for a private plan with custom limits to continue'
-                        : `upgrade to ${targetNextTier} to continue`;
-                    throw new Error(`Reached your limit (${serverDetail || '429'}), ${upgradeHint}`);
+                    let upgradeHint;
+                    if (targetNextTier === 'PRIVATE_PLAN') {
+                        upgradeHint = 'contact support for additional quota';
+                    } else if (targetNextTier === 'MEGA') {
+                        upgradeHint = 'upgrade to MEGA or apply for a private plan';
+                    } else {
+                        upgradeHint = `upgrade to ${targetNextTier}`;
+                    }
+                    throw new Error(`Reached your limit (${serverDetail || '429'}), ${upgradeHint} to continue`);
                 }
 
                 if (!res.ok) {
+                    syncFromHeadersAndPayload(res.headers, errOrDataJson);
                     const msg = errOrDataJson.message || errOrDataJson.detail || `RapidAPI Error ${res.status}`;
                     throw new Error(msg);
                 }
+
+                // SUCCESS: mark first fetch done BEFORE syncing plan so the real plan is shown
+                markFirstFetchDone();
+                syncFromHeadersAndPayload(res.headers, errOrDataJson);
 
                 rawData = errOrDataJson;
                 currentView = 'clean';
@@ -1304,7 +1361,6 @@
                     document.getElementById('loadStep').innerText = 'Complete!';
                 }
 
-                // Persist to history
                 const historyEntry = {
                     id: Date.now() + '_' + Math.random().toString(36).slice(2, 9),
                     timestamp: new Date().toISOString(),
@@ -1329,7 +1385,6 @@
                 document.getElementById('stateClean').classList.remove('hidden');
                 document.getElementById('stateCode').classList.add('hidden');
 
-                // If we're on history tab, jump back to explorer
                 if (currentTab === 'history') switchTab('explorer');
 
             } catch (err) {
@@ -1367,8 +1422,7 @@
                 if (isVideoData) {
                     const rank = item["Video Rank"] || item.Rank || '#';
                     const title = item.Title || 'No Title';
-                    const viewsRaw = item.Views;
-                    const viewsFormatted = formatNumber(viewsRaw);
+                    const viewsFormatted = formatNumber(item.Views);
                     const country = item["Video Country Code"] || 'US';
                     const cover = item.Cover || '';
                     const author = item.Author || 'Unknown';
@@ -1385,7 +1439,6 @@
                         }
                     }
 
-                    // Badges
                     const isTop = Number(rank) <= 3;
                     const hasGrowth = item["Views Growth"] !== undefined || item["Rank Change"] !== undefined || item.growth !== undefined;
 
@@ -1441,33 +1494,21 @@
                 } else {
                     const hashtag = item.Hashtag || item.hashtag || item.Name || 'Unknown';
                     const rank = item.Rank || item.rank || '#';
-                    const postsRaw = item.Posts;
-                    const postsFormatted = formatNumber(postsRaw);
+                    const postsFormatted = formatNumber(item.Posts);
                     const rawViews = item["Video Views"] !== undefined ? item["Video Views"] : item.Views;
                     const viewsFormatted = formatNumber(rawViews);
                     const country = item["Country Code"] || item.Country || document.getElementById('countrySelect').value;
                     const periodLabel = item.Period || `${document.getElementById('period').value} days`;
                     const tagUrl = item["TikTok URL"] || '#';
 
-                    // Growth indicator (many possible field names)
-                    const growthFields = ['Post Growth', 'Posts Growth', 'Growth', 'growth', 'PostsGrowth'];
-                    let growthVal = null;
-                    for (const f of growthFields) {
-                        if (item[f] !== undefined && item[f] !== null && item[f] !== '') {
-                            growthVal = item[f];
-                            break;
-                        }
-                    }
-
+                    // Trend direction + growth badge
+                    const trendDir = (item["Trend Direction"] || '').toLowerCase();
                     const isTop = Number(rank) <= 3;
                     let growthBadge = '';
-                    if (growthVal !== null) {
-                        const num = Number(growthVal);
-                        if (!isNaN(num)) {
-                            const isUp = num >= 0;
-                            const pct = isUp ? `+${(num * (num <= 1 ? 100 : 1)).toFixed(1)}%` : `${(num * (num <= 1 ? 100 : 1)).toFixed(1)}%`;
-                            growthBadge = `<span class="${isUp ? 'badge-trending' : 'bg-red-500/20 border border-red-500/40'} text-white text-[9px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider">${isUp ? '▲' : '▼'} ${pct}</span>`;
-                        }
+                    if (trendDir === 'up') {
+                        growthBadge = `<span class="badge-trending text-white text-[9px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider">▲ Rising</span>`;
+                    } else if (trendDir === 'down') {
+                        growthBadge = `<span class="bg-red-500/20 border border-red-500/40 text-red-300 text-[9px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider">▼ Falling</span>`;
                     }
 
                     card.innerHTML = `
